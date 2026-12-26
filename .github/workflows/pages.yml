@@ -1,0 +1,30 @@
+# Unpacks website.zip and puts it online with GitHub Pages, each time a new one is uploaded.
+name: Publish the website
+on:
+  push:
+    branches: [main]
+    paths: [website.zip, .github/workflows/pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.live.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: unzip -q website.zip -d site && test -f site/index.html && test -f site/play/index.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: live
+        uses: actions/deploy-pages@v5
