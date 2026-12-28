@@ -1,9 +1,9 @@
-# Unpacks website.zip and puts it online with GitHub Pages, each time a new one is uploaded.
+# Joins the parts of website.zip, unpacks them and puts the website online with GitHub Pages, each time new parts are uploaded.
 name: Publish the website
 on:
   push:
     branches: [main]
-    paths: [website.zip, .github/workflows/pages.yml]
+    paths: ['website.zip.part-*', .github/workflows/pages.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
       url: ${{ steps.live.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - run: unzip -q website.zip -d site && test -f site/index.html && test -f site/play/index.html
+      - run: cat website.zip.part-* > all.zip && unzip -q all.zip -d site && test -f site/index.html && test -f site/play/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
